@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Natal, Meu Amor! 🎄🌴</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Bebas Neue & Pacifico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti para celebração -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Bebas Neue', 'sans-serif'],
+                        script: ['Pacifico', 'cursive'],
+                    },
+                    colors: {
+                        xmasRed: '#991b1b',
+                        xmasGreen: '#064e3b',
+                        xmasGold: '#f59e0b',
+                        vicePink: '#ff2a85',
+                        viceCyan: '#00f0ff',
+                        vicePurple: '#3b0764',
+                        viceDark: '#0f051d',
+                    },
+                    animation: {
+                        'float': 'float 3.5s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s infinite',
+                        'wiggle': 'wiggle 1.2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(255, 42, 133, 0.6), 0 0 40px rgba(0, 240, 255, 0.3)' },
+                            '50%': { boxShadow: '0 0 35px rgba(255, 42, 133, 0.9), 0 0 60px rgba(0, 240, 255, 0.6)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-2deg)' },
+                            '50%': { transform: 'rotate(2deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fundo dinâmico entre Natal e Vice City */
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            transition: background 1.2s ease-in-out;
+            background: radial-gradient(circle at top, #7f1d1d 0%, #052e16 65%, #02180c 100%);
+        }
+
+        body.vice-mode {
+            background: linear-gradient(135deg, #130428 0%, #2e0854 45%, #6b1148 80%, #ff5e62 100%);
+        }
+
+        /* Canvas de neve no fundo */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Texto Neon Vice City */
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(255, 42, 133, 0.8), 0 0 25px rgba(255, 42, 133, 0.6), 0 0 45px rgba(255, 42, 133, 0.4);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 25px rgba(0, 240, 255, 0.5);
+        }
+
+        .gold-glow {
+            text-shadow: 0 2px 15px rgba(251, 191, 36, 0.6);
+        }
+
+        /* Efeito de Vidro (Glassmorphism) com alto contraste para mobile */
+        .glass-card {
+            background: rgba(10, 4, 22, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .xmas-card {
+            background: rgba(8, 22, 14, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(251, 191, 36, 0.65);
+        }
+
+        /* Transições suaves entre telas */
+        .fade-in-up {
+            animation: fadeInUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white flex flex-col justify-between relative select-none">
+
+    <!-- Canvas da Neve -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Silhuetas decorativas de Palmeiras + Sol Neon de Vice City no fundo -->
+    <div id="viceDecorations" class="fixed inset-0 pointer-events-none opacity-0 transition-opacity duration-1000 z-0 overflow-hidden">
+        <!-- Sol Neon de Vice City -->
+        <div class="absolute bottom-[-80px] left-1/2 -translate-x-1/2 w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] rounded-full bg-gradient-to-t from-pink-600 via-orange-400 to-yellow-300 opacity-30 blur-md"></div>
+        
+        <!-- Palmeira Esquerda SVG -->
+        <svg class="absolute bottom-0 left-[-30px] sm:left-4 w-44 sm:w-72 h-auto text-[#0a0214] opacity-85" viewBox="0 0 200 260" fill="currentColor">
+            <path d="M95,260 C92,190 80,130 65,80 L76,78 C92,128 106,188 110,260 Z"/>
+            <path d="M70,82 C45,65 15,72 0,92 C22,82 46,82 68,90 Z"/>
+            <path d="M70,80 C55,48 25,38 2,50 C26,48 48,58 67,84 Z"/>
+            <path d="M72,78 C75,42 55,15 32,12 C52,24 64,46 68,78 Z"/>
+            <path d="M74,78 C95,46 125,38 148,52 C124,48 100,56 76,82 Z"/>
+            <path d="M74,82 C102,70 132,78 146,100 C124,88 98,85 74,90 Z"/>
+        </svg>
+
+        <!-- Palmeira Direita SVG -->
+        <svg class="absolute bottom-0 right-[-30px] sm:right-4 w-44 sm:w-72 h-auto text-[#0a0214] opacity-85 transform scale-x-[-1]" viewBox="0 0 200 260" fill="currentColor">
+            <path d="M95,260 C92,190 80,130 65,80 L76,78 C92,128 106,188 110,260 Z"/>
+            <path d="M70,82 C45,65 15,72 0,92 C22,82 46,82 68,90 Z"/>
+            <path d="M70,80 C55,48 25,38 2,50 C26,48 48,58 67,84 Z"/>
+            <path d="M72,78 C75,42 55,15 32,12 C52,24 64,46 68,78 Z"/>
+            <path d="M74,78 C95,46 125,38 148,52 C124,48 100,56 76,82 Z"/>
+            <path d="M74,82 C102,70 132,78 146,100 C124,88 98,85 74,90 Z"/>
+        </svg>
+    </div>
+
+    <!-- Barra Superior Discreta com Botão de Personalizar -->
+    <header class="relative z-20 w-full max-w-5xl mx-auto px-4 pt-4 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-200 bg-black/55 px-3 py-1.5 rounded-full border border-white/20">
+            <i class="fa-solid fa-snowflake text-cyan-300 animate-spin" style="animation-duration: 8s;"></i>
+            <span>Especial de Natal</span>
+        </div>
+
+        <button onclick="openSettingsModal()" class="flex items-center gap-2 text-xs sm:text-sm bg-black/60 hover:bg-black/80 active:scale-95 text-white px-3.5 py-2 rounded-full border border-white/25 transition-all cursor-pointer backdrop-blur-md shadow-lg" title="Configurar mensagens">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+            <span>Personalizar Presente</span>
+        </button>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
+
+        <!-- ========================================================= -->
+        <!-- ETAPA 1: TELA INICIAL DE NATAL (PRESENTE FECHADO)          -->
+        <!-- ========================================================= -->
+        <div id="closedGiftView" class="w-full max-w-lg text-center fade-in-up">
+            <div class="xmas-card rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                <!-- Detalhe superior natalino -->
+                <div class="inline-flex items-center gap-2 bg-red-950/90 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-5 shadow-md">
+                    <span>🎄</span>
+                    <span>SURPRESA ESPECIAL DE NATAL</span>
+                    <span>🎄</span>
+                </div>
+
+                <!-- Título Principal -->
+                <h1 id="displayTitle" class="font-script text-4xl sm:text-6xl text-amber-300 gold-glow mb-4 leading-snug">
+                    Feliz Natal, Meu Amor!
+                </h1>
+
+                <!-- Mensagem Carinhosa -->
+                <p id="displayLoveMessage" class="text-white text-base sm:text-lg leading-relaxed mb-8 max-w-md mx-auto font-normal">
+                    O Papai Noel chegou mais cedo e já trouxe seu presente. Feliz Natal, meu bem. Eu te amo! ❤️🎄
+                </p>
+
+                <!-- Caixa de Presente Interativa (SVG + Animação) -->
+                <div onclick="startSuspenseSequence()" class="group relative inline-flex flex-col items-center justify-center cursor-pointer my-2">
+                    <div class="absolute inset-0 bg-amber-400/25 rounded-full blur-2xl group-hover:bg-amber-400/40 transition-all duration-500 scale-125"></div>
+                    
+                    <svg class="w-36 h-36 sm:w-44 sm:h-44 animate-float group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_15px_25px_rgba(0,0,0,0.65)]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Laço -->
+                        <path d="M100 52 C85 25, 52 28, 58 50 C62 62, 86 58, 100 52 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                        <path d="M100 52 C115 25, 148 28, 142 50 C138 62, 114 58, 100 52 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                        <circle cx="100" cy="53" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                        <!-- Tampa -->
+                        <rect x="34" y="56" width="132" height="28" rx="7" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+                        <rect x="90" y="56" width="20" height="28" fill="#fbbf24"/>
+                        <!-- Base da Caixa -->
+                        <rect x="42" y="84" width="116" height="88" rx="8" fill="#b91c1c" stroke="#7f1d1d" stroke-width="3"/>
+                        <!-- Fita Dourada Vertical -->
+                        <rect x="90" y="84" width="20" height="88" fill="#fbbf24"/>
+                        <!-- Brilhos -->
+                        <circle cx="165" cy="40" r="4" fill="#fef08a"/>
+                        <circle cx="35" cy="110" r="3" fill="#67e8f9"/>
+                        <circle cx="170" cy="130" r="3.5" fill="#fef08a"/>
+                    </svg>
+
+                    <span class="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-200 group-hover:text-white transition-colors">
+                        Clique na caixa ou no botão abaixo
+                    </span>
+                </div>
+
+                <!-- Botão Principal de Abrir Presente -->
+                <div class="mt-6">
+                    <button onclick="startSuspenseSequence()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-gray-950 font-extrabold text-base sm:text-lg shadow-[0_0_25px_rgba(251,191,36,0.55)] hover:shadow-[0_0_35px_rgba(251,191,36,0.85)] active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-gift text-xl"></i>
+                        <span>Abrir Presente</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- ETAPA 2: TELA DE REVELAÇÃO DO GTA VI (APÓS LOADING DE 15s) -->
+        <!-- ========================================================= -->
+        <div id="openedGiftView" class="hidden w-full max-w-2xl text-center">
+            <div class="glass-card rounded-3xl p-6 sm:p-9 shadow-[0_0_50px_rgba(255,42,133,0.35)] relative overflow-hidden">
+                
+                <!-- Badge Superior (Sem menção a Edição Especial) -->
+                <div class="inline-flex items-center gap-2 bg-pink-950/90 border border-pink-400/50 text-pink-200 text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4">
+                    <i class="fa-brands fa-xbox text-emerald-400 text-sm"></i>
+                    <span>Xbox Series X|S • Jogo Digital</span>
+                </div>
+
+                <!-- Título Revelado -->
+                <h2 class="font-display text-4xl sm:text-6xl tracking-wide uppercase leading-none mb-2">
+                    <span class="text-white">Você Ganhou </span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 neon-text-pink">GTA VI!</span>
+                </h2>
+                <p class="text-cyan-200 text-sm sm:text-base font-medium mb-6 neon-text-cyan">
+                    🌴 Boas-vindas a Leonida & Vice City neste Natal! 🎄
+                </p>
+
+                <!-- Capa Estilizada do Jogo (GTA VI) -->
+                <div class="relative mx-auto max-w-sm rounded-2xl overflow-hidden border-2 border-pink-400/60 shadow-[0_0_35px_rgba(255,42,133,0.45)] mb-7 bg-[#140524]">
+                    <!-- Imagem personalizada opcional -->
+                    <img id="customCoverImg" src="" alt="Capa GTA VI" class="hidden w-full h-72 object-cover" onerror="handleCoverImageError()">
+
+                    <!-- Capa Padrão Ilustrada em SVG (Vice City + Natal) -->
+                    <div id="defaultCoverSvg" class="w-full">
+                        <svg viewBox="0 0 400 260" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1b0638"/>
+                                    <stop offset="50%" stop-color="#6d145c"/>
+                                    <stop offset="85%" stop-color="#e84a5f"/>
+                                    <stop offset="100%" stop-color="#ffbe55"/>
+                                </linearGradient>
+                                <linearGradient id="sunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#fff3a1"/>
+                                    <stop offset="50%" stop-color="#ff7b54"/>
+                                    <stop offset="100%" stop-color="#ff2a85"/>
+                                </linearGradient>
+                                <linearGradient id="gtaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff6ec7"/>
+                                    <stop offset="50%" stop-color="#ff2a85"/>
+                                    <stop offset="100%" stop-color="#ffb347"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Céu Pôr do Sol Vice City -->
+                            <rect width="400" height="260" fill="url(#skyGrad)"/>
+
+                            <!-- Sol Retrô com listras -->
+                            <circle cx="200" cy="128" r="68" fill="url(#sunGrad)" opacity="0.92"/>
+                            <rect x="125" y="132" width="150" height="4" fill="#4a114d" opacity="0.55"/>
+                            <rect x="125" y="143" width="150" height="5" fill="#4a114d" opacity="0.65"/>
+                            <rect x="125" y="155" width="150" height="6" fill="#4a114d" opacity="0.75"/>
+                            <rect x="125" y="168" width="150" height="7" fill="#4a114d" opacity="0.85"/>
+
+                            <!-- Horizonte / Cidade -->
+                            <rect x="0" y="185" width="400" height="75" fill="#120424"/>
+                            <rect x="25" y="165" width="22" height="25" fill="#1b0736"/>
+                            <rect x="52" y="152" width="18" height="38" fill="#1b0736"/>
+                            <rect x="325" y="158" width="20" height="32" fill="#1b0736"/>
+                            <rect x="350" y="168" width="26" height="22" fill="#1b0736"/>
+
+                            <!-- Palmeiras -->
+                            <path d="M55,195 Q48,145 32,115" stroke="#0d021a" stroke-width="5" fill="none"/>
+                            <path d="M32,115 Q10,102 2,118 Q18,112 32,115 Z" fill="#0d021a"/>
+                            <path d="M32,115 Q18,92 6,98 Q22,100 32,115 Z" fill="#0d021a"/>
+                            <path d="M32,115 Q42,90 58,95 Q44,102 32,115 Z" fill="#0d021a"/>
+                            <path d="M32,115 Q55,108 64,124 Q46,116 32,115 Z" fill="#0d021a"/>
+
+                            <path d="M345,195 Q352,145 368,115" stroke="#0d021a" stroke-width="5" fill="none"/>
+                            <path d="M368,115 Q390,102 398,118 Q382,112 368,115 Z" fill="#0d021a"/>
+                            <path d="M368,115 Q382,92 394,98 Q378,100 368,115 Z" fill="#0d021a"/>
+                            <path d="M368,115 Q358,90 342,95 Q356,102 368,115 Z" fill="#0d021a"/>
+                            <path d="M368,115 Q345,108 336,124 Q354,116 368,115 Z" fill="#0d021a"/>
+
+                            <!-- Texto GRAND THEFT AUTO -->
+                            <text x="200" y="54" text-anchor="middle" fill="#ffffff" font-family="Bebas Neue, sans-serif" font-size="24" letter-spacing="5" opacity="0.95">GRAND THEFT AUTO</text>
+
+                            <!-- Numeral Romano VI em destaque -->
+                            <text x="200" y="148" text-anchor="middle" fill="url(#gtaGrad)" font-family="Bebas Neue, sans-serif" font-size="112" letter-spacing="8" stroke="#18042c" stroke-width="3">VI</text>
+
+                            <!-- Faixa Inferior Xbox + Natal -->
+                            <rect x="0" y="222" width="400" height="38" fill="#090212" fill-opacity="0.95"/>
+                            <text x="200" y="246" text-anchor="middle" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="12" font-weight="800" letter-spacing="2">PRESENTE DE NATAL • XBOX</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Botão para Abrir o Pop-up com as Instruções do Xbox -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="openPrizeModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:from-pink-500 hover:to-amber-400 text-white font-extrabold text-base sm:text-lg shadow-[0_0_25px_rgba(255,42,133,0.65)] hover:shadow-[0_0_35px_rgba(255,42,133,0.9)] active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-2.5 animate-pulse-glow">
+                        <i class="fa-solid fa-circle-info text-xl"></i>
+                        <span>Ver Instruções de Download</span>
+                    </button>
+                </div>
+
+                <!-- Botão discreto para voltar ao cartão de Natal -->
+                <div class="mt-6">
+                    <button onclick="closeGift()" class="text-xs text-white/75 hover:text-white underline underline-offset-4 cursor-pointer transition-colors">
+                        Voltar para o cartão de Natal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- TELA DE LOADING / SUSPENSE DRAMÁTICO (15 SEGUNDOS EXATOS) -->
+    <!-- ========================================================= -->
+    <div id="suspenseOverlay" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-[#7f1d1d]/95 via-[#064e3b]/95 to-[#02180c]/98 backdrop-blur-xl flex items-center justify-center p-6">
+        <div class="w-full max-w-md text-center relative">
+            <!-- Brilho ambiente animado -->
+            <div class="absolute -inset-6 bg-gradient-to-r from-red-600/25 via-amber-400/25 to-emerald-600/25 rounded-full blur-3xl animate-pulse pointer-events-none"></div>
+
+            <div class="relative z-10 xmas-card rounded-3xl p-7 sm:p-9 border border-amber-400/50 shadow-[0_0_60px_rgba(245,158,11,0.18)]">
+                <!-- Círculo Neon Pulsante Minimalista + Ícone Vetorial SVG (Sem Emojis) -->
+                <div class="relative w-20 h-20 mx-auto mb-6 flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border-4 border-red-500/25 border-t-amber-400 border-r-emerald-400 animate-spin" style="animation-duration: 1.5s;"></div>
+                    <div class="absolute inset-2 rounded-full border border-amber-300/30 animate-ping" style="animation-duration: 2s;"></div>
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-red-500/25 to-emerald-600/25 border border-amber-300/25 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+                        <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                            <rect x="2" y="7" width="20" height="5"></rect>
+                            <line x1="12" y1="22" x2="12" y2="7"></line>
+                            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Único Elemento de Texto que Atualiza Uma Frase por Vez (Sem Emojis) -->
+                <div class="min-h-[4.5rem] flex items-center justify-center mb-6 px-2">
+                    <p id="suspense-text" class="font-display text-3xl sm:text-4xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-red-300 to-emerald-300 leading-tight transition-all duration-300">
+                        Que rufem os tambores...
+                    </p>
+                </div>
+
+                <!-- Barra de Progresso Neon (0% a 100% em 15s) -->
+                <div class="w-full bg-white/10 h-3.5 rounded-full overflow-hidden p-0.5 border border-white/15 mb-2.5">
+                    <div id="suspenseProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-red-600 to-emerald-500 shadow-[0_0_15px_rgba(245,158,11,0.45)]" style="width: 0%;"></div>
+                </div>
+
+                <!-- Porcentagem e Subtexto -->
+                <div class="flex items-center justify-between text-xs font-semibold text-white/70 px-1">
+                    <span>Preparando surpresa...</span>
+                    <span id="suspensePercent" class="text-amber-300 font-mono">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="relative z-10 text-center py-4 px-4 text-xs text-white/70">
+        Feito com ❤️ para um Natal inesquecível • 🎄✨
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- POP-UP (MODAL) COM AS INSTRUÇÕES DE RESGATE DO XBOX       -->
+    <!-- ========================================================= -->
+    <div id="prizeModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-gradient-to-b from-[#1e0936] to-[#0f051d] border-2 border-pink-500/60 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-[0_0_50px_rgba(255,42,133,0.45)] text-white relative my-auto text-center fade-in-up">
+            
+            <!-- Botão Fechar Pop-up -->
+            <button onclick="closePrizeModal()" aria-label="Fechar" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer transition-colors z-20">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Ícone Xbox + Natal -->
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.3)]">
+                <i class="fa-brands fa-xbox text-3xl"></i>
+            </div>
+
+            <!-- Título do Pop-up -->
+            <h3 class="font-display text-3xl sm:text-4xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 leading-tight mb-4">
+                Como vamos baixar seu presente 🎄🎮
+            </h3>
+
+            <!-- Instrução Carinhosa Sobre o Xbox Amanhã -->
+            <div class="bg-emerald-950/85 border border-emerald-400/45 rounded-2xl p-5 text-left mb-6 shadow-inner">
+                <p id="displayXboxInstruction" class="text-sm sm:text-base text-white leading-relaxed">
+                    Vou te passar as instruções de download quando estivermos juntos! Traz o seu Xbox aqui pra minha casa amanhã pra gente baixar e configurar tudo juntos. ❤️
+                </p>
+            </div>
+
+            <!-- Botão de Fechar / Combinado -->
+            <button onclick="closePrizeModal()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-emerald-950 font-extrabold text-base shadow-lg active:scale-95 transition-all cursor-pointer">
+                Combinado! ❤️
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE CONFIGURAÇÃO (PARA A NAMORADA EDITAR FACILMENTE) -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#160b28] border border-pink-500/40 rounded-3xl w-full max-w-lg p-6 sm:p-7 shadow-2xl text-white relative my-auto">
+            <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-400">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg leading-tight">Personalizar Presente</h3>
+                        <p class="text-xs text-white/70">Edite as mensagens e gere o link pronto para enviar!</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="configForm" onsubmit="saveSettings(event)" class="space-y-4">
+                <!-- Título do Cartão -->
+                <div>
+                    <label class="block text-xs font-semibold text-pink-200 uppercase tracking-wider mb-1">
+                        Título de Natal
+                    </label>
+                    <input id="inputTitle" type="text" placeholder="Ex: Feliz Natal, meu amor!"
+                        class="w-full bg-black/45 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400">
+                </div>
+
+                <!-- Mensagem Carinhosa Principal -->
+                <div>
+                    <label class="block text-xs font-semibold text-pink-200 uppercase tracking-wider mb-1">
+                        Mensagem de Natal
+                    </label>
+                    <textarea id="inputMessage" rows="2" placeholder="Escreva uma mensagem especial de Natal para ele..."
+                        class="w-full bg-black/45 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400"></textarea>
+                </div>
+
+                <!-- Instrução do Xbox no Pop-up -->
+                <div>
+                    <label class="block text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-1">
+                        Recado do Xbox (dentro do pop-up)
+                    </label>
+                    <textarea id="inputInstruction" rows="3" placeholder="Ex: Vou te passar as instruções de download quando estivermos juntos, traz o Xbox aqui pra minha casa amanhã!"
+                        class="w-full bg-black/45 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></textarea>
+                </div>
+
+                <!-- URL Opcional de Capa -->
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-1">
+                        Link de Imagem da Capa (Opcional)
+                    </label>
+                    <input id="inputCoverUrl" type="url" placeholder="Deixe em branco para usar a capa exclusiva Vice City"
+                        class="w-full bg-black/45 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <!-- Botões de Salvar e Compartilhar Link -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 font-bold text-sm shadow-lg cursor-pointer transition-all">
+                        <i class="fa-solid fa-check mr-1.5"></i> Salvar Alterações
+                    </button>
+
+                    <button type="button" onclick="copyShareableLink()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm shadow-lg cursor-pointer transition-all">
+                        <i class="fa-solid fa-share-nodes mr-1.5"></i> Copiar Link Pronto
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-white/70 text-center leading-relaxed">
+                    💡 <strong>Dica:</strong> Após publicar o site online, clique em <em>"Copiar Link Pronto"</em> para gerar o link com suas mensagens salvas.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação (Substitui alert()) -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-gray-900/95 border border-amber-400/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastText">Alterações salvas!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. GERENCIAMENTO DE ESTADO E DADOS SALVOS
+        // ==========================================
+        const DEFAULT_DATA = {
+            title: "Feliz Natal, Meu Amor!",
+            message: "O Papai Noel chegou mais cedo e já trouxe seu presente. Feliz Natal, meu bem. Eu te amo! ❤️🎄",
+            instruction: "Vou te passar as instruções de download quando estivermos juntos! Traz o seu Xbox aqui pra minha casa amanhã pra gente baixar e configurar tudo juntos. ❤️",
+            coverUrl: ""
+        };
+
+        let giftData = { ...DEFAULT_DATA };
+
+        function loadGiftData() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const savedLocal = localStorage.getItem('gta6_xmas_gift_v2');
+                
+                if (savedLocal) {
+                    giftData = { ...giftData, ...JSON.parse(savedLocal) };
+                }
+
+                if (params.has('t')) giftData.title = params.get('t');
+                if (params.has('m')) giftData.message = params.get('m');
+                if (params.has('i')) giftData.instruction = params.get('i');
+                if (params.has('img')) giftData.coverUrl = params.get('img');
+            } catch (e) {
+                console.error("Erro ao carregar dados:", e);
+            }
+            applyDataToUI();
+        }
+
+        function applyDataToUI() {
+            document.getElementById('displayTitle').textContent = giftData.title || DEFAULT_DATA.title;
+            document.getElementById('displayLoveMessage').textContent = giftData.message || DEFAULT_DATA.message;
+            document.getElementById('displayXboxInstruction').textContent = giftData.instruction || DEFAULT_DATA.instruction;
+
+            const customImg = document.getElementById('customCoverImg');
+            const defaultSvg = document.getElementById('defaultCoverSvg');
+
+            if (giftData.coverUrl && giftData.coverUrl.trim() !== "") {
+                customImg.src = giftData.coverUrl.trim();
+                customImg.classList.remove('hidden');
+                defaultSvg.classList.add('hidden');
+            } else {
+                customImg.classList.add('hidden');
+                defaultSvg.classList.remove('hidden');
+            }
+
+            document.getElementById('inputTitle').value = giftData.title;
+            document.getElementById('inputMessage').value = giftData.message;
+            document.getElementById('inputInstruction').value = giftData.instruction;
+            document.getElementById('inputCoverUrl').value = giftData.coverUrl;
+        }
+
+        function handleCoverImageError() {
+            document.getElementById('customCoverImg').classList.add('hidden');
+            document.getElementById('defaultCoverSvg').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 2. INTERAÇÕES DO PRESENTE E LOADING DE 15s
+        // ==========================================
+        let suspenseInterval = null;
+        let suspenseTimeouts = [];
+        let isSuspenseRunning = false;
+
+        function clearSuspenseTimers() {
+            if (suspenseInterval) {
+                clearInterval(suspenseInterval);
+                suspenseInterval = null;
+            }
+            suspenseTimeouts.forEach(id => clearTimeout(id));
+            suspenseTimeouts = [];
+            isSuspenseRunning = false;
+        }
+
+        function setSuspensePhrase(newText) {
+            const textEl = document.getElementById('suspense-text');
+            if (!textEl) return;
+
+            textEl.style.opacity = '0';
+            textEl.style.transform = 'scale(0.96)';
+
+            const swapTimeout = setTimeout(() => {
+                textEl.textContent = newText;
+                textEl.style.opacity = '1';
+                textEl.style.transform = 'scale(1)';
+            }, 180);
+
+            suspenseTimeouts.push(swapTimeout);
+        }
+
+        // Duração do loading ajustada para 15 segundos (3s para cada uma das 5 frases)
+        function startSuspenseSequence() {
+            if (isSuspenseRunning) return;
+            clearSuspenseTimers();
+            isSuspenseRunning = true;
+
+            const overlay = document.getElementById('suspenseOverlay');
+            const textEl = document.getElementById('suspense-text');
+            const barEl = document.getElementById('suspenseProgressBar');
+            const percentEl = document.getElementById('suspensePercent');
+
+            barEl.style.width = '0%';
+            percentEl.textContent = '0%';
+            textEl.style.opacity = '1';
+            textEl.style.transform = 'scale(1)';
+            textEl.textContent = "Que rufem os tambores...";
+
+            overlay.classList.remove('hidden');
+
+            suspenseTimeouts.push(setTimeout(() => {
+                setSuspensePhrase("O que você acha que é?");
+            }, 3000));
+
+            suspenseTimeouts.push(setTimeout(() => {
+                setSuspensePhrase("Será que você consegue adivinhar?");
+            }, 6000));
+
+            suspenseTimeouts.push(setTimeout(() => {
+                setSuspensePhrase("Prepara o coração...");
+            }, 9000));
+
+            suspenseTimeouts.push(setTimeout(() => {
+                setSuspensePhrase("Seu presente de Natal chegou.");
+            }, 12000));
+
+            const totalDuration = 15000;
+            const startTime = performance.now();
+
+            suspenseInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+
+                barEl.style.width = progress + '%';
+                percentEl.textContent = progress + '%';
+
+                if (elapsed >= totalDuration) {
+                    clearSuspenseTimers();
+                    overlay.classList.add('hidden');
+                    revealGift();
+                }
+            }, 40);
+        }
+
+        function revealGift() {
+            const closedView = document.getElementById('closedGiftView');
+            const openedView = document.getElementById('openedGiftView');
+            const viceDecor = document.getElementById('viceDecorations');
+
+            document.body.classList.add('vice-mode');
+            viceDecor.classList.remove('opacity-0');
+            viceDecor.classList.add('opacity-100');
+
+            closedView.classList.add('hidden');
+            openedView.classList.remove('hidden');
+            openedView.classList.add('fade-in-up');
+
+            launchCelebrationConfetti();
+        }
+
+        function closeGift() {
+            const closedView = document.getElementById('closedGiftView');
+            const openedView = document.getElementById('openedGiftView');
+            const viceDecor = document.getElementById('viceDecorations');
+
+            document.body.classList.remove('vice-mode');
+            viceDecor.classList.remove('opacity-100');
+            viceDecor.classList.add('opacity-0');
+
+            openedView.classList.add('hidden');
+            closedView.classList.remove('hidden');
+            closedView.classList.add('fade-in-up');
+        }
+
+        function openPrizeModal() {
+            document.getElementById('prizeModal').classList.remove('hidden');
+            launchCelebrationConfetti();
+        }
+
+        function closePrizeModal() {
+            document.getElementById('prizeModal').classList.add('hidden');
+        }
+
+        function launchCelebrationConfetti() {
+            if (typeof confetti !== 'function') return;
+
+            const colors = ['#ff2a85', '#00f0ff', '#f59e0b', '#dc2626', '#10b981'];
+            confetti({
+                particleCount: 95,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 55,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 55,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+            }, 280);
+        }
+
+        // ==========================================
+        // 3. MODAL DE PERSONALIZAÇÃO E COMPARTILHAR
+        // ==========================================
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings(event) {
+            event.preventDefault();
+            giftData.title = document.getElementById('inputTitle').value.trim() || DEFAULT_DATA.title;
+            giftData.message = document.getElementById('inputMessage').value.trim() || DEFAULT_DATA.message;
+            giftData.instruction = document.getElementById('inputInstruction').value.trim() || DEFAULT_DATA.instruction;
+            giftData.coverUrl = document.getElementById('inputCoverUrl').value.trim();
+
+            try {
+                localStorage.setItem('gta6_xmas_gift_v2', JSON.stringify(giftData));
+            } catch (e) {
+                console.warn("Não foi possível salvar no localStorage:", e);
+            }
+
+            const shareUrl = buildShareableUrl();
+            window.history.replaceState({}, '', shareUrl);
+
+            applyDataToUI();
+            closeSettingsModal();
+            showToast("Presente atualizado com sucesso! 🎄");
+        }
+
+        function buildShareableUrl() {
+            const url = new URL(window.location.href.split('?')[0]);
+            if (giftData.title) url.searchParams.set('t', giftData.title);
+            if (giftData.message) url.searchParams.set('m', giftData.message);
+            if (giftData.instruction) url.searchParams.set('i', giftData.instruction);
+            if (giftData.coverUrl) url.searchParams.set('img', giftData.coverUrl);
+            return url.toString();
+        }
+
+        function copyShareableLink() {
+            giftData.title = document.getElementById('inputTitle').value.trim() || DEFAULT_DATA.title;
+            giftData.message = document.getElementById('inputMessage').value.trim() || DEFAULT_DATA.message;
+            giftData.instruction = document.getElementById('inputInstruction').value.trim() || DEFAULT_DATA.instruction;
+            giftData.coverUrl = document.getElementById('inputCoverUrl').value.trim();
+            applyDataToUI();
+
+            const shareUrl = buildShareableUrl();
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast("Link personalizado copiado! Agora é só enviar para ele ❤️");
+        }
+
+        let toastTimeout;
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toastNotification');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+
+            text.textContent = message;
+            if (type === "warning") {
+                icon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+            } else {
+                icon.className = "fa-solid fa-circle-check text-emerald-400";
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3200);
+        }
+
+        // ==========================================
+        // 4. ANIMAÇÃO SUAVE DE NEVE CAINDO (CANVAS)
+        // ==========================================
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, flakes = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createFlakes() {
+                const count = Math.min(85, Math.floor(width / 14));
+                flakes = [];
+                for (let i = 0; i < count; i++) {
+                    flakes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 3 + 1.2,
+                        speedY: Math.random() * 1.1 + 0.4,
+                        speedX: Math.random() * 0.6 - 0.3,
+                        opacity: Math.random() * 0.6 + 0.25
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (let f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.fill();
+
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                createFlakes();
+            });
+
+            resize();
+            createFlakes();
+            draw();
+        }
+
+        window.onload = function () {
+            loadGiftData();
+            initSnowfall();
+        };
+    </script>
+</body>
+</html>
